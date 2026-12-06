@@ -10,7 +10,7 @@ Usage: python3 play_upload.py <package> <aab> <version code> <release name> [tra
 Needs env PLAY_TOKEN (an OAuth access token with the androidpublisher scope).
 Optional env RELEASE_NOTES (en-GB text for the release).
 """
-import json, os, sys, urllib.request, urllib.error
+import json, os, sys, time, urllib.request, urllib.error
 
 pkg, aab, code, name = sys.argv[1:5]
 track = sys.argv[5] if len(sys.argv) > 5 else "internal"
@@ -20,22 +20,38 @@ upload_api = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v
 
 
 def call(method, url, body=None, content_type="application/json"):
+    """One Play API call; retries Google's temporary 5xx errors (a 503 on commit, 6 Dec 2026)."""
     data = None
     if body is not None:
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
-    req = urllib.request.Request(url, data=data, method=method)
-    req.add_header("Authorization", f"Bearer {token}")
-    if data is not None:
-        req.add_header("Content-Type", content_type)
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            text = r.read().decode()
-            return json.loads(text) if text else {}
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"Play API {method} {url} failed: {e.code} {e.read().decode()}")
+    for attempt in range(5):
+        req = urllib.request.Request(url, data=data, method=method)
+        req.add_header("Authorization", f"Bearer {token}")
+        if data is not None:
+            req.add_header("Content-Type", content_type)
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                text = r.read().decode()
+                return json.loads(text) if text else {}
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()
+            if e.code >= 500 and attempt < 4:
+                print(f"Play API {e.code}, trying again in {15 * (attempt + 1)} s")
+                time.sleep(15 * (attempt + 1))
+                continue
+            raise PlayError(e.code, msg)
 
 
-edit = call("POST", f"{api}/edits", {})["id"]
+class PlayError(Exception):
+    def __init__(self, code, msg):
+        super().__init__(f"{code} {msg}")
+        self.code, self.msg = code, msg
+
+
+try:
+    edit = call("POST", f"{api}/edits", {})["id"]
+except PlayError as e:
+    raise SystemExit(f"Could not open an edit: {e}")
 print(f"Edit {edit} opened")
 with open(aab, "rb") as f:
     bundle = call("POST", f"{upload_api}/edits/{edit}/bundles?uploadType=media", f.read(), "application/octet-stream")
@@ -52,15 +68,12 @@ print(f"Release {name} set on the {track} track")
 
 # Commit. If Play says the change has to go through review, commit it without sending for review,
 # so Tony sends it himself from Play Console.
-req = urllib.request.Request(f"{api}/edits/{edit}:commit", data=b"", method="POST")
-req.add_header("Authorization", f"Bearer {token}")
 try:
-    urllib.request.urlopen(req, timeout=120).read()
+    call("POST", f"{api}/edits/{edit}:commit", b"")
     print(f"Committed: {name} is on {track}")
-except urllib.error.HTTPError as e:
-    msg = e.read().decode()
-    if "changesNotSentForReview" in msg:
+except PlayError as e:
+    if "changesNotSentForReview" in e.msg:
         call("POST", f"{api}/edits/{edit}:commit?changesNotSentForReview=true", b"")
         print(f"Committed without sending for review: {name} waits on {track} for Send for review in Play Console")
     else:
-        raise SystemExit(f"Commit failed: {e.code} {msg}")
+        raise SystemExit(f"Commit failed: {e}")
