@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       play:
-        description: Upload this build to Play internal testing
+        description: Upload this build to Play open testing
         type: boolean
         default: false
 permissions:
@@ -69,8 +69,8 @@ jobs:
           files: ${{ env.AAB }}
           prerelease: true
           make_latest: false
-      # Play upload only for commits marked [play] or a manual run with play ticked; lands on internal testing,
-      # Tony promotes it in Play Console. Setup: android-release/play-publishing-setup.md
+      # Play upload only for commits marked [play] or a manual run with play ticked; goes straight to open testing
+      # (the beta track, where Relay testers are; 6 Dec 2026, Tony). Setup: android-release/play-publishing-setup.md
       - name: Sign in to Google (keyless)
         if: env.RELAY_UPLOAD_KEYSTORE != '' && (contains(github.event.head_commit.message, '[play]') || inputs.play)
         id: google
@@ -80,11 +80,11 @@ jobs:
           service_account: github-play-uploader@ganda-play-publishing.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
-      - name: Upload to Play internal testing
+      - name: Upload to Play open testing
         if: steps.google.outcome == 'success'
         env:
           PLAY_TOKEN: ${{ steps.google.outputs.access_token }}
-        run: python3 .github/scripts/play_upload.py app.getarcrelay "$AAB" ${{ github.run_number }} "1.0 (${{ github.run_number }})" internal
+        run: python3 .github/scripts/play_upload.py app.getarcrelay "$AAB" ${{ github.run_number }} "1.0 (${{ github.run_number }})" beta
       - uses: actions/upload-artifact@v4
         with:
           name: relay-apk
