@@ -33,12 +33,12 @@ p,li{text-wrap:pretty}
 .g-side .mark path{fill:none;stroke:var(--amber);stroke-width:10}
 .word{font:700 18px/1 var(--font);letter-spacing:.04em;text-transform:uppercase}.word{color:var(--cream)}
 .g-side nav a{display:block;padding:6px 0;color:var(--cream);text-decoration:none;font-size:15px}
-.g-side nav a:hover{color:var(--amber)}
+.g-side nav a:hover,.g-side nav a.on{color:var(--amber)}
 main{margin-left:248px;padding:48px 64px 96px;max-width:1120px}
 @media (max-width:900px){
-  .g-side{position:static;width:auto;border:0;border-bottom:1px solid var(--panel);padding:20px 16px}
-  .g-side .mark{margin-bottom:12px}
-  .g-side nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+  .g-side{position:sticky;top:0;z-index:20;inset:0 0 auto;width:auto;overflow:visible;border:0;border-bottom:1px solid var(--panel);padding:12px 16px}
+  .g-side .mark{margin-bottom:8px}
+  .g-side nav{display:flex;overflow-x:auto;gap:4px;margin:0 -16px;padding:0 16px;scrollbar-width:none}.g-side nav::-webkit-scrollbar{display:none}.g-side nav a{flex:none;padding:10px 14px;white-space:nowrap}.g-side nav a.on{background:var(--panel);border-radius:999px}
   main{margin-left:0;padding:32px 16px 72px}
   .board{padding:16px;gap:24px}
   .rules th{white-space:normal;width:30%}
@@ -47,6 +47,7 @@ main{margin-left:248px;padding:48px 64px 96px;max-width:1120px}
   .phone{width:min(300px,100%)}
 }
 section{padding-top:24px;margin-top:48px;border-top:1px solid var(--panel)}
+@media (max-width:900px){section{scroll-margin-top:96px}}
 section:first-of-type{border-top:0;margin-top:0}
 .g-h1{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-.01em}
 .g-h2{font-size:32px;line-height:36px;letter-spacing:-.01em;margin-bottom:8px}
@@ -470,5 +471,14 @@ ahead.</div><span class="x">{{I:close}}</span></div><div class="fill"></div><div
 </section>
 
 </main>
+<script>
+// Contents: marks the section you're in. On phones it's one row that scrolls sideways (Tony, 23 Dec, a rule for every style guide), so the marked tab is kept in view.
+(function () {
+  var nav = document.querySelector('.g-side nav'), tabs = [].slice.call(nav.querySelectorAll('a')); if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return;
+    tabs.forEach(function (a) { var on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'true'); if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.offsetLeft - 24 }); } else a.removeAttribute('aria-current'); }); }); }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+})();
+</script>
 </body>
 </html>
