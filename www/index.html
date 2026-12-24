@@ -41,7 +41,7 @@ body.listening{background:var(--navy);color:var(--bone)}
 body.listening .close{color:var(--amber)}
 [hidden]{display:none!important}
 .ctxline{margin:16px 0 0;font-size:16px;line-height:24px;color:var(--grey);text-wrap:pretty}
-.heard{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--grey);text-wrap:pretty}  /* TEST BUILD: what was heard */
+.heard{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--grey);text-wrap:pretty}  /* what Relay heard */
 .dbgcopy{all:unset;cursor:pointer;margin:0 0 16px;color:var(--amber);font-weight:600;font-size:16px;line-height:24px;min-height:44px;display:inline-flex;align-items:center}
 .ctxline:empty{display:none}
 /* with a map the context line always holds its one line (even empty), so the map never moves */
@@ -191,7 +191,6 @@ body.session .cog,body.listening .cog,body.speaking .cog,body.follow .cog{displa
 .obcredit{position:absolute;right:12px;bottom:8px;font-size:11px;line-height:14px;opacity:.75}
 .obvis{position:relative}
 .obph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:15%;border-radius:24px;background:var(--panel);color:var(--bone);opacity:.75;font-size:16px;line-height:24px;text-align:center;text-wrap:balance}
-/* TEST BUILD ONLY: invisible skip, top right */
 @media (max-height:700px){ .obs h1{margin-top:24px;font-size:44px;line-height:46px} .obvis{margin:20px 0} }
 </style>
 </head>
@@ -530,12 +529,13 @@ function craftAnswer(it, raw, psNow) {
 /* =================== state =================== */
 const EMPTY = { place: null, placeAt: null, minutesLeft: null, minutesAt: null, quest: null, step: 0, last: null, raidAt: null, pending: null, seen: null, exitSaid: null, avoid: [], skip: [] };
 let S = Object.assign({}, EMPTY);
-/* TEST BUILD (8 Nov, for testers): a "Heard" line under each answer, and the last 30 things Relay didn't understand,
-   kept in Diagnostics to copy into feedback (they become the next held-out test set). Set to false before release. */
-const TEST_BUILD = true;
+/* TEST_BUILD keeps the last 30 things Relay didn't understand, in Diagnostics, to copy into feedback (they become the
+   next held-out test set). Off since the public release (24 Dec 2026): the privacy policy says no history is kept. */
+const TEST_BUILD = false;
 const MISSES_KEY = "relay-misses";
 function misses() { try { return JSON.parse(localStorage.getItem(MISSES_KEY) || "[]"); } catch (e) { return []; } }
-function logMiss(q) { try { const m = misses(); m.push({ at: new Date().toISOString().slice(0, 16).replace("T", " "), map: MAP.name || "", q }); localStorage.setItem(MISSES_KEY, JSON.stringify(m.slice(-30))); } catch (e) {} }
+if (!TEST_BUILD) { try { localStorage.removeItem(MISSES_KEY); } catch (e) {} }  /* clears what test builds kept */
+function logMiss(q) { if (!TEST_BUILD) return; try { const m = misses(); m.push({ at: new Date().toISOString().slice(0, 16).replace("T", " "), map: MAP.name || "", q }); localStorage.setItem(MISSES_KEY, JSON.stringify(m.slice(-30))); } catch (e) {} }
 try { const saved = JSON.parse(localStorage.getItem("relay-state") || "null"); if (saved) S = Object.assign(S, saved); } catch (e) {}
 syncMap();
 function save() { try { localStorage.setItem("relay-state", JSON.stringify(S)); } catch (e) {} }
@@ -1709,7 +1709,7 @@ async function handle(q, alts) {
   if (a.keepLast && S.last) { renderAnswer(S.last.q, S.last.a); speak(a.say, go); return; }
   remember(q, a);
   renderAnswer(q, a);
-  if (TEST_BUILD) { $("heard").hidden = false; $("heard").textContent = "Heard: \u201c" + first + "\u201d" + (q !== first ? ", went with \u201c" + q + "\u201d" : ""); }  /* shows when a later guess won */
+  $("heard").hidden = false; $("heard").textContent = "Heard: \u201c" + first + "\u201d" + (q !== first ? ", went with \u201c" + q + "\u201d" : "");  /* shows when a later guess won */
   speak(a.say, go);
 }
 /* words Relay expects on this map, sent to Android's recogniser as hints (Android 13+, 9 Nov): places, exits, ARC on this map,
@@ -1784,7 +1784,7 @@ $("dbgcopy").addEventListener("click", async () => { const txt = misses().map(m 
   v.addEventListener("pointerdown", () => { t = setTimeout(openDebug, 800); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => v.addEventListener(ev, () => clearTimeout(t))); })();
 async function openDebug() {
-  show("debug", true);
+  show("debug", true); $("dbgcopy").hidden = !TEST_BUILD;
   let st = {}; try { if (OV) st = await OV.status(); } catch (e) {}
   const lines = [
     "Version: " + APP_VERSION,
@@ -1799,8 +1799,7 @@ async function openDebug() {
     "Offline English pack: " + (packState || "not checked"),
     "Last close: " + (st.lastExit || ovExit || "unknown"),
     "Phone voice fallback: " + (VINFO && VINFO.current ? VINFO.current : "Google default"),
-    "", "Not understood (last " + misses().length + "):"
-  ].concat(misses().slice().reverse().map(m => m.at + "  " + m.map + "  \u201c" + m.q + "\u201d"));
+  ].concat(!TEST_BUILD ? [] : ["", "Not understood (last " + misses().length + "):"], !TEST_BUILD ? [] : misses().slice().reverse().map(m => m.at + "  " + m.map + "  \u201c" + m.q + "\u201d"));
   $("dbg").textContent = lines.join("\n");
 }
 /* voice list: the ten Supertonic voices. Tap to hear one; the one you tap is the one Relay uses. */

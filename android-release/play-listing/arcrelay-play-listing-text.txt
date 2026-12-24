@@ -20,7 +20,7 @@ Built to run on your phone
 • "Hey Relay" listens only for those two words, only while the app is open. You can turn it off.
 • After an answer it listens once more for a follow-up, then goes quiet.
 
-Relay is in testing, so some answers may be wrong. Tell us at feedback@getarcrelay.app.
+If Relay gets something wrong, tell us at feedback@getarcrelay.app and we'll fix it.
 
 Free. No account, no ads, no tracking.
 
