@@ -1,6 +1,6 @@
 Relay: Arc Raiders Voice Guide
 ---
-Voice guide for ARC Raiders. Ask out loud for loot, exits and quests.
+Arc Raiders companion. Ask out loud for loot, maps, exits and quests.
 ---
 Ask. Find. Get out.
 
@@ -26,7 +26,7 @@ Built to run on your phone
 Free. No account, no ads, no tracking.
 
 Early access
-Relay currently covers Blue Gate. More maps will follow. If it gets something wrong, let us know and we will fix it.
+Relay covers Blue Gate, Dam, Buried City, Spaceport, Stella Montis, Riven Tides and Pendola Pass. If it gets something wrong, let us know and we will fix it.
 
 Maps by MetaForge (metaforge.app), used with permission.
 
