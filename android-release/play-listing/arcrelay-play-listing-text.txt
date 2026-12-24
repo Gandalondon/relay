@@ -4,29 +4,25 @@ Arc Raiders companion. Ask out loud for loot, maps, exits and quests.
 ---
 Ask. Find. Get out.
 
-Relay is a voice guide for ARC Raiders. Ask out loud and it answers out loud, so your eyes stay on the screen and your hands stay on the pad. No alt-tabbing, no scrolling a guide mid-raid.
+Relay is a voice guide for ARC Raiders. Say where you are and what you need, and it tells you which way and how far, out loud, so your eyes stay on the game.
 
-Say "Hey Relay", or tap, and ask like you would ask a teammate:
+Ask like you would ask a teammate:
+• "Nearest Bastion." Enemies, raider caches, materials and plants like moss or apricots. Relay names the nearest, says which way and how far, and puts one dot on the map. No filters.
+• "Where's the nearest exit?" One line, one direction. Say "Not that one" and it finds the next.
+• "I'm on Home to Roost, step 3." Quest steps one at a time, still in testing.
+• "Show me the Dam map." All seven maps are in: Blue Gate, Dam, Buried City, Spaceport, Stella Montis, Riven Tides and Pendola Pass.
 
-• "Get me out of here." The nearest extraction from where you are, with the direction and distance.
-• "Not that one, it's closed." It rules that exit out for the rest of the raid and gives you the next best.
-• "What's next on Home to Roost?" Quest steps one at a time, and it remembers where you got to.
-• "Where can I find Dead Flowers?" The best place to look, and an honest answer when an item has no fixed spot.
-• "Anything south of me?" Exits and places in that direction.
-
-Tell it where you are by name ("I'm at the Village"), by side of the map ("south-east"), or tap the map and confirm. Every answer comes with a map showing you and where to go.
+Tell it where you are by name ("I'm at the Village") or by side of the map ("I'm on the east side").
 
 Built to run on your phone
 • Answers are worked out on the phone from game data built into the app.
-• A natural offline voice, downloaded once (about 130 MB). After that, no internet needed for speaking.
-• Speech recognition runs on the phone where Android supports it.
-• "Hey Relay" only listens for those two words, only while the app is open on screen. You can turn it off.
-• Short answers, said once. After an answer it listens once more for a follow-up, then goes quiet.
+• A natural offline voice, downloaded once (about 130 MB).
+• "Hey Relay" listens only for those two words, only while the app is open. You can turn it off.
+• After an answer it listens once more for a follow-up, then goes quiet.
+
+Relay is in testing, so some answers may be wrong. Tell us at feedback@getarcrelay.app.
 
 Free. No account, no ads, no tracking.
-
-Early access
-Relay covers Blue Gate, Dam, Buried City, Spaceport, Stella Montis, Riven Tides and Pendola Pass. If it gets something wrong, let us know and we will fix it.
 
 Maps by MetaForge (metaforge.app), used with permission.
 
