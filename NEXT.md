@@ -4,7 +4,7 @@ Start a new conversation by reading this file, then the style guide.
 
 ## GitHub tidy-up check (27 Dec 2026)
 Looked only, nothing deleted. Relay is the biggest repo: about 10.7 GB, nearly all old builds (the code is 0.1 GB). It is public, so this doesn't use up the private build storage allowance.
-- Fix, waiting for Tony's yes: `android.yml` stores a second copy of every build (`relay-apk`, kept 90 days). The release already has it. Drop it, or keep it 1 day as agreed on 25 Dec.
+- Fixed 27 Dec: the second copy of each build (`relay-apk` in `android.yml`) is now kept 1 day, not 90. The release keeps the real one. Takes effect from the next build.
 - Safe to delete: branch `go-live` (every commit is in main). Github.com/Gandalondon/relay/branches
 - Safe but not worth the time: releases v1.0.18 to v1.0.134 (117, about 6.1 GB; the tags keep the code), `test-build`, and the older bundles in `play-bundle`.
 - Clears itself: 136 stored build copies (3.5 GB), the last by 24 Mar 2027 if there are no new builds.

@@ -89,6 +89,7 @@ jobs:
         with:
           name: relay-apk
           path: relay.apk
+          retention-days: 1
       # a numbered release per build, for Obtainium to pick up as an update
       - uses: softprops/action-gh-release@v2
         with:
