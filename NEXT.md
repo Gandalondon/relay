@@ -2,6 +2,16 @@
 
 Start a new conversation by reading this file, then the style guide.
 
+## GitHub tidy-up check (27 Dec 2026)
+Looked only, nothing deleted. Relay is the biggest repo: about 10.7 GB, nearly all old builds (the code is 0.1 GB). It is public, so this doesn't use up the private build storage allowance.
+- Fix, waiting for Tony's yes: `android.yml` stores a second copy of every build (`relay-apk`, kept 90 days). The release already has it. Drop it, or keep it 1 day as agreed on 25 Dec.
+- Safe to delete: branch `go-live` (every commit is in main). Github.com/Gandalondon/relay/branches
+- Safe but not worth the time: releases v1.0.18 to v1.0.134 (117, about 6.1 GB; the tags keep the code), `test-build`, and the older bundles in `play-bundle`.
+- Clears itself: 136 stored build copies (3.5 GB), the last by 24 Mar 2027 if there are no new builds.
+- Leave alone: main, releases v1.0.135 to v1.0.139, and `voice-models` (the app downloads its voice from there). Keep the repo public, or that download stops working and falls back to someone else's host.
+- No open pull requests. No keys, passwords or home address found in the files or history (pattern search).
+- Tony's Mac copy (~/Relay) has no unpushed commits and is 24 behind main: pull before working there.
+
 ## The project in one paragraph
 Relay (formerly ArcRelay) is Tony Goff-Yu's free, unofficial, voice-first Android companion for ARC Raiders (Pixel 9). Ask out loud ("Hey Relay" or tap), it answers out loud and shows a map: nearest exit, quest steps, items, "not that one" rerouting. Everything runs on the phone. All seven maps have markers, places and quests; distances on every map (6 Nov); materials, plants and containers on all seven maps (6 Nov); only the Soul's Offering event items are Blue Gate only, and the event ends 16 Nov. Rules: £0 to run (no paid services or keys), UK English, no em dashes, no widows, palette charcoal #1C1E22 / panel #26282D / ink #15171C / cream #EEE8DC / amber #F2B33D, Inter Tight, Material Symbols Rounded only. Site grid: never break it. Every /beta section title sits in the left half and its content starts at the middle line, level with the other sections; fix spacing inside that grid, never move content off it. Push to main only when Tony says push; Claude pushes itself. Run `node tests/run.js` before every commit. The style guide is the rulebook: edit `tools/style-guide/template.html`, then `python3 tools/style-guide/make.py` builds `src/docs/style-guide.html` (never edit the built file).
 - Name (5 Nov): the brand is Relay. Domain getarcrelay.app unchanged; repo renamed to relay (5 Nov). Package renamed to app.getarcrelay (5 Nov, matches Play Console; Sniff is app.getsniff); Java in `android/app/src/main/java/app/getarcrelay/`. Builds from 1.0.86 install as a new app: re-add it in Obtainium (APK is now relay.apk), re-download voices and the offline speech pack, then uninstall the old one. Play title "Relay: Arc Raiders Voice Guide" (7 Nov, was "Relay: Raid Voice Guide"); "for ARC Raiders" lives in the short and full descriptions. Tony updates Play Console himself.
